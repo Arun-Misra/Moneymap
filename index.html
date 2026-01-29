@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>MoneyMap – Personal Finance Tracker</title>
+
+    <!-- RESPONSIVE -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header id="app-header">
+        <h1>MoneyMap</h1>
+        <p>Track. Budget. Grow.</p>
+    </header>
+
+    <!-- LEVEL CARD -->
+    <div class="level-card">
+      <div class="level-header">
+        <div class="level-info">
+          <span id="level-icon">🌱</span>
+          <span>Level <span id="user-level">1</span></span>
+        </div>
+        <span class="xp-text">
+          <span id="user-xp">0</span>/100 XP
+        </span>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="xp-progress"></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <main id="dashboard">
+
+        <!-- LEFT PANEL -->
+        <section id="left-panel">
+
+            <!-- SUMMARY -->
+            <div class="top-metrics-row">
+
+              <!-- LIFETIME BALANCE -->
+              <div class="summary-card">
+                <h4>Lifetime Balance</h4>
+                <p id="total-balance">₹0</p>
+              </div>
+
+              <!-- FINANCIAL HEALTH -->
+              <div class="summary-card health-card">
+                <h4>Financial Health</h4>
+
+                <div class="health-status">
+                  <span id="health-emoji">⏳</span>
+                  <span id="health-text">Calculating...</span>
+                </div>
+
+                <p id="health-subtext" class="health-subtext"></p>
+              </div>
+
+            </div>
+
+            <!-- ADD TRANSACTION -->
+            <div class="card" id="add-transaction-card">
+                <h3>Add Transaction</h3>
+
+                <form id="transaction-form">
+
+                    <label for="transaction-type">Type</label>
+                    <select id="transaction-type">
+                        <option value="income">Income</option>
+                        <option value="investment">Investment</option>
+                        <option value="expense">Expense</option>
+                    </select>
+
+                    <label for="transaction-date">Date</label>
+                    <input type="date" id="transaction-date" />
+
+                    <label for="transaction-amount">Amount (₹)</label>
+                    <input type="number" id="transaction-amount" placeholder="Enter amount" />
+
+                    <label for="transaction-category">Category</label>
+                    <!-- EMPTY: populated dynamically via JS -->
+                    <select id="transaction-category"></select>
+
+                    <label for="transaction-description">Description (optional)</label>
+                    <input type="text" id="transaction-description" placeholder="Note" />
+
+                    <label for="transaction-goals">Allocate to Goals</label>
+                    <div class="goal-dropdown">
+                        <button type="button" id="goal-dropdown-btn">Select Goals ▼</button>
+                        <div id="goal-dropdown-menu" class="goal-dropdown-menu">
+                            <!-- Checkboxes will be populated here -->
+                        </div>
+                    </div>
+
+                    <small style="color:#9ca3af;">
+                    Select goals to allocate income towards
+                    </small>
+
+                    <button type="submit">Add Transaction</button>
+                </form>
+            </div>
+
+            <!-- SET GOAL -->
+            <div class="card" id="goal-card">
+                <h3>Set Goal</h3>
+
+                <label for="goal-name">Goal Name</label>
+                <input type="text" id="goal-name" placeholder="e.g. New iPhone" />
+
+                <label for="goal-amount">Savings Goal (₹)</label>
+                <input type="number" id="goal-amount" placeholder="Enter goal amount" />
+
+                <label for="goal-percentage">Save (%) from Income</label>
+                <input
+                  type="number"
+                  id="goal-percentage"
+                  placeholder="e.g. 20"
+                  min="1"
+                  max="100"
+                />
+
+                <button id="set-goal-btn">Set Goal</button>
+
+                <!-- GOAL STATUS -->
+                <div id="goal-status" class="goal-status"></div>
+
+                <div class="goal-progress-container">
+                    <div id="goal-progress-bar"></div>
+                </div>
+
+                <div id="goal-message" class="goal-message"></div>
+
+            </div>
+
+        </section>
+
+        <!-- RIGHT PANEL -->
+        <section id="right-panel">
+
+            <!-- INSIGHTS -->
+            <div class="card" id="insights-card">
+                <h3>This Month</h3>
+
+                <div class="month-summary">
+                    <p><strong>Income:</strong> <span id="month-income">₹0</span></p>
+                    <p><strong>Expense:</strong> <span id="month-expense">₹0</span></p>
+                    <p><strong>Balance:</strong> <span id="month-balance">₹0</span></p>
+                    <p>
+                      <strong>Saved for Goals:</strong>
+                      <span id="month-goals">₹0</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="card" id="chart-card">
+                <h3>Expense Breakdown</h3>
+
+                <div class="chart-container">
+                    <canvas id="expense-chart" width="250" height="250"></canvas>
+                    <div id="chart-legend"></div>
+                </div>
+            </div>
+
+            <!-- RECENT TRANSACTIONS PREVIEW -->
+            <div class="card" id="recent-transactions-card">
+                <h3>Transactions</h3>
+
+                <ul id="recent-transactions-list">
+                    <!-- JS injects latest transactions -->
+                </ul>
+
+                <button id="show-all-transactions">Show All</button>
+            </div>
+
+            <!-- MONTHLY ANALYTICS -->
+            <div class="card" id="monthly-analytics-card">
+              <h3>Monthly Analytics</h3>
+
+              <label for="month-selector">Select Month</label>
+              <select id="month-selector"></select>
+
+              <!-- COMPARISON -->
+              <div id="month-comparison" class="month-comparison"></div>
+
+              <!-- MONTH NAVIGATION -->
+              <div class="month-nav">
+                <button id="prev-months">◀</button>
+                <span id="month-range-label"></span>
+                <button id="next-months">▶</button>
+              </div>
+
+              <!-- MONTHLY SPENDING GRAPH -->
+              <canvas id="monthly-expense-chart" width="500" height="250"></canvas>
+              <div id="monthly-trend-legend" class="chart-legend"></div>
+
+              <!-- INSIGHTS -->
+              <div id="month-insights" class="month-insights"></div>
+            </div>
+
+        </section>
+
+    </main>
+    <!-- TRANSACTIONS SIDEBAR -->
+    <aside id="transactions-sidebar">
+
+        <div class="sidebar-header">
+            <h3>Transactions</h3>
+            <button id="close-sidebar">✕</button>
+        </div>
+
+        <div class="sidebar-content">
+            <label for="category-filter" class="sidebar-label">Filter by Category</label>
+            <select id="category-filter">
+                <option value="all">All Categories</option>
+            </select>
+
+            <label class="sidebar-label">Date</label>
+            <input type="date" id="filter-date" />
+
+            <label class="sidebar-label">Year</label>
+            <select id="filter-year">
+                <option value="">All Years</option>
+            </select>
+
+            <label class="sidebar-label">Month</label>
+            <select id="filter-month">
+                <option value="">All Months</option>
+            </select>
+
+            <button id="clear-filters" class="sidebar-clear-btn">Clear</button>
+
+            <ul id="transactions-list"></ul>
+        </div>
+
+    </aside>
+
+    <!-- SIDEBAR TOGGLE BUTTON -->
+    <button id="open-sidebar">View Transactions</button>
+
+    <!-- EDIT GOAL MODAL -->
+    <div id="goal-modal" class="modal-overlay">
+      <div class="modal">
+
+        <h3>Edit Goal</h3>
+
+        <label>Goal Name</label>
+        <input type="text" id="edit-goal-name" />
+
+        <label>Target Amount (₹)</label>
+        <input type="number" id="edit-goal-target" />
+
+        <label>Saving Percentage (%)</label>
+        <input type="number" id="edit-goal-percentage" min="1" max="100" />
+
+        <div class="modal-actions">
+          <button id="save-goal-btn">Save</button>
+          <button id="cancel-goal-btn" class="secondary">Cancel</button>
+          <button id="delete-goal-btn" class="danger">Delete</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
